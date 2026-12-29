@@ -12053,7 +12053,7 @@ Emitter::compileRVVStreamReduce(riscv::RVVStreamReduceOp operation) {
          ", 1);");
     llvm::StringRef stem = kind == "max" ? "vfredmax"
                            : kind == "min" ? "vfredmin"
-                                           : "vfredsum";
+                                           : "vfredusum";
     std::string reduced = fresh("stream_scalar");
     line("vfloat32m1_t " + reduced + " = __riscv_" + stem.str() + "_vs_" +
          suffix + "_f32m1(" + accumulators[index] + ", " + seed + ", " +
@@ -12141,7 +12141,7 @@ Emitter::compileRVVStreamDot(riscv::RVVStreamDotOp operation) {
          *rhsAddress + ", (ptrdiff_t)(" +
          rhsBase.memory.strides[rhsDimension] +
          " * (ptrdiff_t)sizeof(float)), " + streamVL + ");");
-  line(accumulator + " = __riscv_vfmacc_vv_" + suffix + "(" + accumulator +
+  line(accumulator + " = __riscv_vfmacc_vv_" + suffix + "_tu(" + accumulator +
        ", " + lhsValue + ", " + rhsValue + ", " + streamVL + ");");
   line(streamIndex + " += " + streamVL + ";");
   --indent;
@@ -12357,7 +12357,7 @@ mlir::LogicalResult Emitter::compileRVVStreamContract(
                     "RVV stream contract has no selected dense address relation");
       line(accumulators[part] + " = __riscv_" +
            std::string(widening ? "vfwmacc_vv_" : "vfmacc_vv_") +
-           accumulatorSuffix + "(" +
+           accumulatorSuffix + "_tu(" +
            accumulators[part] + ", " + *lhsValue + ", " + *rhsValue + ", " +
            streamVL + ");");
     }
